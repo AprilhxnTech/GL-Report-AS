@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1024">
+    <title>喷涂细项报告 | Detailed Spray Report</title>
+    <style>
+        body { 
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif; 
+            margin: 20px; background-color: #f4f7f6; color: #333; min-width: 1150px;
+        }
+        
+        .container { 
+            background: #fff; padding: 25px; border-radius: 8px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 1250px; margin: auto; 
+        }
+
+        /* Header */
+        .header-section { text-align: center; margin-bottom: 30px; }
+        .title-wrapper { display: inline-flex; align-items: center; cursor: pointer; position: relative; padding: 5px 15px; }
+        #mainTitle { font-size: 24px; font-weight: bold; color: #2c3e50; }
+        #titleDropdown { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; left: 0; top: 0; }
+
+        /* Meta Grid */
+        .meta-grid { 
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; 
+            margin-bottom: 25px; background: #f8f9fa; padding: 20px; 
+            border-radius: 6px; border: 1px solid #eee;
+        }
+        .meta-item { display: flex; flex-direction: column; gap: 8px; }
+        .meta-item label { font-size: 11px; font-weight: bold; color: #7f8c8d; text-transform: uppercase; }
+        .meta-item select, .meta-item input { padding: 10px; border: 1px solid #ccc; border-radius: 4px; background: white; font-size: 13px; }
+
+        /* Table Style */
+        .table-responsive { overflow-x: auto; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        th, td { border: 1px solid #dee2e6; text-align: center; font-size: 11px; }
+        th { background-color: #2c3e50; color: white; padding: 10px 2px; line-height: 1.4; }
+        .table-input { width: 100%; border: none; text-align: center; padding: 10px 0; outline: none; background: transparent; font-size: 12px; font-weight: 500; }
+        input:focus { background-color: #e8f4fd; }
+
+        /* Multiplier Box */
+        .multiplier-box { 
+            margin: 20px 0; padding: 15px; background: #e9ecef; border-radius: 6px; 
+            display: flex; align-items: center; gap: 15px; border-left: 5px solid #3498db;
+        }
+
+        /* Results Dashboard */
+        .calc-dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .calc-card { background: #fff; border-radius: 8px; padding: 15px; border: 1px solid #dee2e6; border-top: 5px solid #3498db; }
+        .calc-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 8px; font-size: 12px; }
+        .header-label { font-weight: bold; color: #7f8c8d; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .multiplied-value { font-weight: bold; color: #2980b9; background: #e8f4fd; padding: 2px 5px; border-radius: 3px; }
+
+        /* Multi-Save Section */
+        .save-control { 
+            margin-top: 20px; padding: 15px; background: #eef2f3; border-radius: 6px; 
+            display: flex; gap: 10px; align-items: center; border: 1px solid #d1d8dd;
+        }
+
+        /* Footer Buttons */
+        .action-footer { display: flex; justify-content: center; gap: 15px; padding: 25px 0; border-top: 1px solid #eee; margin-top: 20px; }
+        .btn { padding: 12px 25px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-save { background: #27ae60; color: white; }
+        .btn-load { background: #2980b9; color: white; }
+        .btn-reset { background: #e74c3c; color: white; }
+        .btn:hover { filter: brightness(90%); transform: translateY(-2px); }
+
+        .watermark { text-align: center; margin-top: 30px; font-size: 13px; color: #7f8c8d; opacity: 0.5; user-select: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <div class="title-wrapper">
+            <span id="mainTitle">喷涂参数细项报告 | DETAILED SPRAY PARAMETERS</span> <span style="margin-left:10px; font-size: 14px;">▼</span>
+            <select id="titleDropdown" onchange="updateTitle(this.value)">
+                <option value="喷涂参数细项报告 | DETAILED SPRAY PARAMETERS">喷涂参数细项报告 | DETAILED SPRAY PARAMETERS</option>
+                <option value="釉料密度检查 | GLAZE DENSITY CHECK">釉料密度检查 | GLAZE DENSITY CHECK</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="meta-grid">
+        <div class="meta-item">
+            <label>日期 | Date</label>
+            <input type="date" id="datePicker">
+        </div>
+        <div class="meta-item">
+            <label>班组 | Group</label>
+            <select id="groupSelect">
+                <option value="A">A 组 | Group A</option>
+                <option value="B">B 组 | Group B</option>
+                <option value="C">C 组 | Group C</option>
+            </select>
+        </div>
+        <div class="meta-item">
+            <label>班次 | Shift</label>
+            <select id="shiftSelect" onchange="updateShiftTime()">
+                <option value="">-- 选择班次 | Select Shift --</option>
+                <option value="1">白班 | Shift 1 (07:00 - 18:00)</option>
+                <option value="2">晚班 | Shift 2 (19:00 - 06:00)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th rowspan="3" style="width: 80px;">时间<br>Time</th>
+                    <th colspan="4">A 线 | LINE A</th>
+                    <th colspan="4">B 线 | LINE B</th>
+                </tr>
+                <tr>
+                    <th colspan="3">喷水量 (g) | Water App</th>
+                    <th rowspan="2">比重<br>Density</th>
+                    <th colspan="3">喷水量 (g) | Water App</th>
+                    <th rowspan="2">比重<br>Density</th>
+                </tr>
+                <tr>
+                    <th>外 | Out</th><th>中 | Mid</th><th>内 | In</th>
+                    <th>外 | Out</th><th>中 | Mid</th><th>内 | In</th>
+                </tr>
+            </thead>
+            <tbody id="inputBody"></tbody>
+        </table>
+    </div>
+
+    <div class="multiplier-box">
+        <label><b>系数 | Multiplier (X):</b></label>
+        <input type="number" id="multiplier" style="width:80px; padding:8px; border-radius:4px; border:1px solid #ccc; text-align:center; font-weight:bold;" value="1" step="0.1" oninput="hitung()">
+        <span style="font-size: 11px; color: #7f8c8d;">* 该数字将自动乘以喷水量平均值 | Multiplies Water App averages automatically.</span>
+    </div>
+
+    <div class="calc-dashboard">
+        <div class="calc-card">
+            <h3 style="margin-top:0; font-size:15px; color:#2c3e50; border-bottom:1px solid #eee; padding-bottom:5px;">平均值 A | AVG LINE A</h3>
+            <div class="calc-grid" id="gridA"></div>
+        </div>
+        <div class="calc-card" style="border-top-color:#e67e22">
+            <h3 style="margin-top:0; font-size:15px; color:#2c3e50; border-bottom:1px solid #eee; padding-bottom:5px;">平均值 B | AVG LINE B</h3>
+            <div class="calc-grid" id="gridB"></div>
+        </div>
+    </div>
+
+    <div class="save-control">
+        <label><b>保存名称 | Save Name:</b></label>
+        <input type="text" id="saveName" placeholder="例: Airless_Report_28Jan" style="flex-grow:1; padding:8px; border-radius:4px; border:1px solid #ccc;">
+    </div>
+
+    <div class="action-footer">
+        <button class="btn btn-save" onclick="saveData()">💾 保存 | Save</button>
+        <button class="btn btn-load" onclick="loadData()">📂 读取 | Load</button>
+        <button class="btn btn-reset" onclick="resetForm()">🔄 重置 | Reset</button>
+    </div>
+
+    <div class="watermark">
+        <b>AIRLESS SPRAYER CONTROL SYSTEM © 2026</b><br>
+        <small>核心结构：外-中-内 | Core Structure: Out-Mid-In</small>
+    </div>
+</div>
+
+<script>
+    document.getElementById('datePicker').valueAsDate = new Date();
+
+    function updateTitle(val) { document.getElementById('mainTitle').innerText = val; }
+
+    function updateShiftTime() {
+        const shift = document.getElementById('shiftSelect').value;
+        const timeInputs = document.querySelectorAll('.time-input');
+        if(!shift) return;
+        let startHour = (shift === "1") ? 7 : 19;
+        timeInputs.forEach((input, index) => {
+            let currentHour = (startHour + index) % 24;
+            input.value = (currentHour < 10 ? '0' : '') + currentHour + ':00';
+        });
+    }
+
+    const tbody = document.getElementById('inputBody');
+    for (let i = 0; i < 12; i++) {
+        tbody.innerHTML += `<tr>
+            <td><input type="text" class="time-input table-input" readonly></td>
+            <td><input type="number" class="val-a-out table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
+            <td><input type="number" class="val-a-mid table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
+            <td><input type="number" class="val-a-in table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
+            <td><input type="number" class="val-a-de table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
+            <td><input type="number" class="val-b-out table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
+            <td><input type="number" class="val-b-mid table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
+            <td><input type="number" class="val-b-in table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
+            <td><input type="number" class="val-b-de table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
+        </tr>`;
+    }
+
+    function hitung() {
+        const mVal = document.getElementById('multiplier').value;
+        const mult = parseFloat(mVal) || 0;
+
+        const calculate = (className) => {
+            const inputs = document.querySelectorAll(`.${className}`);
+            let total = 0, count = 0;
+            inputs.forEach(input => {
+                let v = parseFloat(input.value);
+                if (!isNaN(v)) { total += v; count++; }
+            });
+            return count > 0 ? (total / count) : 0;
+        };
+
+        const updateGrid = (line, outC, midC, inC, deC) => {
+            const avgOut = calculate(outC);
+            const avgMid = calculate(midC);
+            const avgIn = calculate(inC);
+            const avgDe = calculate(deC);
+
+            document.getElementById(`grid${line}`).innerHTML = `
+                <span class="header-label">参数 | Param</span><span class="header-label" style="text-align:right">原始 | Raw</span><span class="header-label" style="text-align:right">x${mVal}</span>
+                <span>外侧 | Out Side</span><span style="text-align:right">${avgOut.toFixed(2)}</span><span class="multiplied-value" style="text-align:right">${(avgOut*mult).toFixed(2)}</span>
+                <span>中间 | Mid Side</span><span style="text-align:right">${avgMid.toFixed(2)}</span><span class="multiplied-value" style="text-align:right">${(avgMid*mult).toFixed(2)}</span>
+                <span>内侧 | In Side</span><span style="text-align:right">${avgIn.toFixed(2)}</span><span class="multiplied-value" style="text-align:right">${(avgIn*mult).toFixed(2)}</span>
+                <div style="grid-column: span 3; border-bottom: 1px solid #eee; margin: 4px 0;"></div>
+                <span style="font-weight:bold;">比重 | Density</span><span></span><strong style="text-align:right; color:#e67e22;">${avgDe.toFixed(3)}</strong>
+            `;
+        };
+
+        updateGrid('A', 'val-a-out', 'val-a-mid', 'val-a-in', 'val-a-de');
+        updateGrid('B', 'val-b-out', 'val-b-mid', 'val-b-in', 'val-b-de');
+    }
+
+    function resetForm() {
+        if(confirm("确定重置表单内容? | Reset form content?")) {
+            document.querySelectorAll('.table-input').forEach(i => i.value = "");
+            document.getElementById('saveName').value = "";
+            document.getElementById('multiplier').value = "1";
+            hitung();
+        }
+    }
+
+    function saveData() {
+        const name = document.getElementById('saveName').value;
+        if(!name) return alert("请命名后再保存 | Please enter a Save Name");
+        const data = {
+            title: document.getElementById('mainTitle').innerText,
+            date: document.getElementById('datePicker').value,
+            group: document.getElementById('groupSelect').value,
+            shift: document.getElementById('shiftSelect').value,
+            multiplier: document.getElementById('multiplier').value,
+            vals: Array.from(document.querySelectorAll('.table-input')).map(i => i.value)
+        };
+        localStorage.setItem('AirlessLog_' + name, JSON.stringify(data));
+        alert('报告已保存为 | Saved as: ' + name);
+    }
+
+    function loadData() {
+        const name = document.getElementById('saveName').value;
+        const data = JSON.parse(localStorage.getItem('AirlessLog_' + name));
+        if(!data) return alert('未找到该数据 | Data not found.');
+        
+        document.getElementById('mainTitle').innerText = data.title;
+        document.getElementById('datePicker').value = data.date;
+        document.getElementById('groupSelect').value = data.group;
+        document.getElementById('shiftSelect').value = data.shift;
+        document.getElementById('multiplier').value = data.multiplier || "1";
+        updateShiftTime();
+        
+        const inputs = document.querySelectorAll('.table-input');
+        data.vals.forEach((v, i) => inputs[i].value = v);
+        hitung();
+        alert('读取成功! | Load Success!');
+    }
+
+    hitung();
+</script>
+
+</body>
+</html>
