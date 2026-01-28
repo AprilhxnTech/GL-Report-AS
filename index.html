@@ -114,10 +114,10 @@
                     <th colspan="4">B 线 | LINE B</th>
                 </tr>
                 <tr>
-                    <th colspan="3">喷水量 (g) | Water App</th>
                     <th rowspan="2">比重<br>Density</th>
-                    <th colspan="3">喷水量 (g) | Water App</th>
+                    <th colspan="3">喷雾量 (g) | Airless Spray</th>
                     <th rowspan="2">比重<br>Density</th>
+                    <th colspan="3">喷雾量 (g) | Airless Spray</th>
                 </tr>
                 <tr>
                     <th>外 | Out</th><th>中 | Mid</th><th>内 | In</th>
@@ -131,7 +131,7 @@
     <div class="multiplier-box">
         <label><b>系数 | Multiplier (X):</b></label>
         <input type="number" id="multiplier" style="width:80px; padding:8px; border-radius:4px; border:1px solid #ccc; text-align:center; font-weight:bold;" value="1" step="0.1" oninput="hitung()">
-        <span style="font-size: 11px; color: #7f8c8d;">* 该数字将自动乘以喷水量平均值 | Multiplies Water App averages automatically.</span>
+        <span style="font-size: 11px; color: #7f8c8d;">* 该数字将自动乘以喷雾量平均值 | Multiplies Airless Spray averages automatically.</span>
     </div>
 
     <div class="calc-dashboard">
@@ -158,7 +158,7 @@
 
     <div class="watermark">
         <b>AIRLESS SPRAYER CONTROL SYSTEM © 2026</b><br>
-        <small>核心结构：外-中-内 | Core Structure: Out-Mid-In</small>
+        <small>核心结构：比重 - 喷雾量 | Structure: Density - Airless Spray</small>
     </div>
 </div>
 
@@ -182,14 +182,14 @@
     for (let i = 0; i < 12; i++) {
         tbody.innerHTML += `<tr>
             <td><input type="text" class="time-input table-input" readonly></td>
+            <td><input type="number" class="val-a-de table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
             <td><input type="number" class="val-a-out table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
             <td><input type="number" class="val-a-mid table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
             <td><input type="number" class="val-a-in table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
-            <td><input type="number" class="val-a-de table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
+            <td><input type="number" class="val-b-de table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
             <td><input type="number" class="val-b-out table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
             <td><input type="number" class="val-b-mid table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
             <td><input type="number" class="val-b-in table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
-            <td><input type="number" class="val-b-de table-input" oninput="hitung()" onkeydown="return event.keyCode !== 69"></td>
         </tr>`;
     }
 
@@ -207,24 +207,24 @@
             return count > 0 ? (total / count) : 0;
         };
 
-        const updateGrid = (line, outC, midC, inC, deC) => {
+        const updateGrid = (line, deC, outC, midC, inC) => {
+            const avgDe = calculate(deC);
             const avgOut = calculate(outC);
             const avgMid = calculate(midC);
             const avgIn = calculate(inC);
-            const avgDe = calculate(deC);
 
             document.getElementById(`grid${line}`).innerHTML = `
                 <span class="header-label">参数 | Param</span><span class="header-label" style="text-align:right">原始 | Raw</span><span class="header-label" style="text-align:right">x${mVal}</span>
-                <span>外侧 | Out Side</span><span style="text-align:right">${avgOut.toFixed(2)}</span><span class="multiplied-value" style="text-align:right">${(avgOut*mult).toFixed(2)}</span>
-                <span>中间 | Mid Side</span><span style="text-align:right">${avgMid.toFixed(2)}</span><span class="multiplied-value" style="text-align:right">${(avgMid*mult).toFixed(2)}</span>
-                <span>内侧 | In Side</span><span style="text-align:right">${avgIn.toFixed(2)}</span><span class="multiplied-value" style="text-align:right">${(avgIn*mult).toFixed(2)}</span>
+                <span>喷雾量 外 | Out</span><span style="text-align:right">${avgOut.toFixed(2)}</span><span class="multiplied-value" style="text-align:right">${(avgOut*mult).toFixed(2)}</span>
+                <span>喷雾量 中 | Mid</span><span style="text-align:right">${avgMid.toFixed(2)}</span><span class="multiplied-value" style="text-align:right">${(avgMid*mult).toFixed(2)}</span>
+                <span>喷雾量 内 | In</span><span style="text-align:right">${avgIn.toFixed(2)}</span><span class="multiplied-value" style="text-align:right">${(avgIn*mult).toFixed(2)}</span>
                 <div style="grid-column: span 3; border-bottom: 1px solid #eee; margin: 4px 0;"></div>
                 <span style="font-weight:bold;">比重 | Density</span><span></span><strong style="text-align:right; color:#e67e22;">${avgDe.toFixed(3)}</strong>
             `;
         };
 
-        updateGrid('A', 'val-a-out', 'val-a-mid', 'val-a-in', 'val-a-de');
-        updateGrid('B', 'val-b-out', 'val-b-mid', 'val-b-in', 'val-b-de');
+        updateGrid('A', 'val-a-de', 'val-a-out', 'val-a-mid', 'val-a-in');
+        updateGrid('B', 'val-b-de', 'val-b-out', 'val-b-mid', 'val-b-in');
     }
 
     function resetForm() {
